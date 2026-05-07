@@ -1,0 +1,80 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Orders{% endblock %}
+{% block header %}Orders{% endblock %}
+
+{% block content %}
+{% if messages %}
+    <div id="success-message" class="fixed top-20 left-1/2 transform -translate-x-1/2 
+            bg-green-600 text-white px-5 py-3 rounded-xl shadow-lg 
+            flex items-center gap-3 animate-slide-down 
+            z-[9999] max-w-xs w-auto">
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+    </div>
+{% endif %}
+
+<h2 class="text-lg font-semibold mb-4">All Orders</h2>
+
+<div class="overflow-x-auto">
+  <table class="min-w-full bg-white shadow rounded-lg">
+    <thead>
+      <tr class="bg-gray-200 text-left">
+        <th class="py-2 px-4">Order ID</th>
+        <th class="py-2 px-4">Customer</th>
+        <th class="py-2 px-4">Total</th>
+        <th class="py-2 px-4">Payment</th>
+        <th class="py-2 px-4">Status</th>
+        <th class="py-2 px-4">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      <tr class="border-b hover:bg-gray-50">
+        <td class="py-2 px-4">#{{ order.id }}</td>
+        <td class="py-2 px-4">{{ order.customer.customer_name }}</td>
+        <td class="py-2 px-4">Rs. {{ order.grand_total }}</td>
+        
+        <!-- ✅ Payment Display -->
+        <td class="py-2 px-4">
+          {% if order.payment_method == "COD" %}
+            <span class="px-2 py-1 text-xs font-semibold rounded bg-gray-200 text-gray-700">COD</span>
+          {% elif order.payment_method == "CARD" %}
+            <span class="px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700">
+              Card ({{ order.stripe_payment_id|default:"Pending" }})
+            </span>
+          {% else %}
+            <span class="text-gray-500">Unknown</span>
+          {% endif %}
+        </td>
+
+        <!-- ✅ Status -->
+        <td class="py-2 px-4">
+          {% if order.status == "pending" %}
+            <span class="text-yellow-600 font-medium">Pending</span>
+          {% elif order.status == "processing" %}
+            <span class="text-blue-600 font-medium">Processing</span>
+          {% elif order.status == "shipped" %}
+            <span class="text-purple-600 font-medium">Shipped</span>
+          {% elif order.status == "delivered" %}
+            <span class="text-green-600 font-medium">Delivered</span>
+          {% else %}
+            <span class="text-red-600 font-medium">Cancelled</span>
+          {% endif %}
+        </td>
+        
+
+        <td class="py-2 px-4">
+          
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" class="text-center py-4 text-gray-500">No orders found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

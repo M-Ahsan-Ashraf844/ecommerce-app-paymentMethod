@@ -1,0 +1,91 @@
+{% extends "store/store_base.html" %}
+{% block title %}Store{% endblock %}
+
+{% block content %}
+{% if messages %}
+    <div id="success-message" class="fixed top-20 left-1/2 transform -translate-x-1/2 
+            bg-green-600 text-white px-5 py-3 rounded-xl shadow-lg 
+            flex items-center gap-3 animate-slide-down 
+            z-[9999] max-w-xs w-auto">
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+    </div>
+    {% endif %}
+<div class="flex flex-col lg:flex-row gap-6 mt-5">
+
+  <!-- Sidebar for desktop -->
+  <aside class="hidden lg:block lg:w-1/4 bg-white rounded-xl shadow p-4">
+    <h2 class="text-xl font-semibold mb-4">Categories</h2>
+    <ul class="space-y-2">
+      <li>
+        <a href="{% url 'store_dashboard' %}"
+           class="block px-3 py-2 rounded-lg transition {% if not request.GET.category %}bg-blue-600 text-white{% else %}hover:bg-gray-100{% endif %}">
+          All
+        </a>
+      </li>
+      {% for cat in categories %}
+      <li>
+        <a href="{% url 'store_dashboard' %}?category={{ cat.id }}"
+           class="block px-3 py-2 rounded-lg transition {% if request.GET.category|default:'' == cat.id|stringformat:'s' %}bg-blue-600 text-white{% else %}hover:bg-gray-100{% endif %}">
+          {{ cat.category }}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </aside>
+
+  <!-- Categories as horizontal scroll for mobile -->
+  <div class="lg:hidden mb-4">
+    <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+      <a href="{% url 'store_dashboard' %}"
+         class="flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium border transition {% if not request.GET.category %}bg-blue-600 text-white border-blue-600{% else %}bg-white text-gray-600 border-gray-300 hover:bg-gray-100{% endif %}">
+        All
+      </a>
+      {% for cat in categories %}
+      <a href="{% url 'store_dashboard' %}?category={{ cat.id }}"
+         class="flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium border transition {% if request.GET.category|default:'' == cat.id|stringformat:'s' %}bg-blue-600 text-white border-blue-600{% else %}bg-white text-gray-600 border-gray-300 hover:bg-gray-100{% endif %}">
+        {{ cat.category }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Main Products Grid -->
+  <main class="flex-1">
+    <h2 class="text-2xl font-bold mb-6">Products</h2>
+
+    {% if products %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
+      {% for prod in products %}
+      <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition flex flex-col">
+        <div class="relative">
+          <img src="{{ prod.image.url }}" alt="{{ prod.name }}" class="w-full h-48 object-cover rounded-t-xl">
+          <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-full shadow">
+            {{ prod.category.category }}
+          </span>
+        </div>
+        <div class="p-4 flex flex-col flex-1">
+          <h3 class="font-semibold text-lg mb-1 line-clamp-1">{{ prod.name }}</h3>
+          <p class="text-gray-500 text-sm mb-3 line-clamp-2">{{ prod.description|truncatewords:15 }}</p>
+          <div class="mt-auto">
+            <p class="text-xl font-bold text-blue-600 mb-3">${{ prod.price }}</p>
+            <form action="{% url 'cart' prod.id %}" method="POST">
+  {% csrf_token %}
+  <input type="hidden" name="quantity" value="1">
+  <button type="submit" class="block w-full text-center bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition">
+    Add to Cart
+  </button>
+</form>
+
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-gray-500 text-lg">No products found in this category.</p>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

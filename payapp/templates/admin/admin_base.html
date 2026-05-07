@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Admin Panel{% endblock %}</title>
+    <link href="{% static 'src/output.css' %}" rel="stylesheet">
+
+</head>
+{% if messages %}
+    <div id="success-message" class="fixed top-20 left-1/2 transform -translate-x-1/2 
+            bg-green-600 text-white px-5 py-3 rounded-xl shadow-lg 
+            flex items-center gap-3 animate-slide-down 
+            z-[9999] max-w-xs w-auto">
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+    </div>
+    {% endif %}
+<body class="bg-gray-100 flex">
+
+  <!-- Sidebar -->
+  <aside class="w-64 bg-gray-900 text-white hidden md:block h-screen sticky top-0">
+    <div class="p-4 text-2xl font-bold border-b border-gray-700">Admin</div>
+    <nav class="mt-6">
+      <ul class="space-y-2">
+        <li><a href="{% url 'dashboard' %}" class="block py-2 px-4 hover:bg-gray-700 rounded">Dashboard</a></li>
+        <li><a href="{% url 'products' %}" class="block py-2 px-4 hover:bg-gray-700 rounded">Products</a></li>
+        <li><a href="{% url 'add_product' %}" class="block py-2 px-4 hover:bg-gray-700 rounded">Add Product</a></li>
+        <li><a href="{% url 'categories' %}" class="block py-2 px-4 hover:bg-gray-700 rounded">Categories</a></li>
+        <li><a href="{% url 'orders' %}" class="block py-2 px-4 hover:bg-gray-700 rounded">Orders</a></li>
+        <li><a href="{% url 'order_history' %}" class="block py-2 px-4 hover:bg-gray-700 rounded">Order History</a></li>
+        <li><a href="{% url 'store_dashboard' %}" class="block py-2 px-4 hover:bg-gray-700 rounded">Go to Store</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col">
+    <!-- Navbar -->
+    <header class="bg-white shadow-md p-4 flex justify-between items-center sticky top-0 z-10">
+      <button id="menu-toggle" class="md:hidden text-gray-700 text-2xl">
+        ☰
+      </button>
+      <h1 class="text-xl font-bold">{% block header %}Admin Panel{% endblock %}</h1>
+      <div class="flex items-center space-x-4">
+        <span class="text-gray-600 hidden sm:block">Hello, Admin</span>
+        <a  href="{% url 'admin_logout' %}" class="bg-red-500 text-white px-3 py-1 rounded">Logout</a>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="p-6">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <!-- Mobile Sidebar -->
+  <div id="mobile-sidebar" class="fixed inset-0 bg-black bg-opacity-50 hidden z-40">
+    <aside class="w-64 bg-gray-900 text-white h-full p-4">
+      <div class="flex justify-between items-center mb-4">
+        <span class="text-2xl font-bold">Admin</span>
+        <button id="close-sidebar">✖</button>
+      </div>
+      <nav class="space-y-2">
+        <a href="{% url 'dashboard' %}" class="block py-2 px-4 hover:bg-gray-700 rounded">Dashboard</a>
+        <a href="{% url 'products' %}" class="block py-2 px-4 hover:bg-gray-700 rounded">Products</a>
+        <a href="{% url 'add_product' %}" class="block py-2 px-4 hover:bg-gray-700 rounded">Add Product</a>
+        <a href="{% url 'categories' %}" class="block py-2 px-4 hover:bg-gray-700 rounded">Categories</a>
+        <a href="{% url 'orders' %}" class="block py-2 px-4 hover:bg-gray-700 rounded">Orders</a>
+        <a href="{% url 'order_history' %}" class="block py-2 px-4 hover:bg-gray-700 rounded">Order History</a>
+        <a href="{% url 'store_dashboard' %}" class="block py-2 px-4 hover:bg-gray-700 rounded">Go to Store</a>
+      </nav>
+    </aside>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+      setTimeout(() => {
+    const msg = document.getElementById("success-message");
+    if (msg) {
+      msg.style.opacity = "0";   // fade out
+      setTimeout(() => msg.remove(), 500); // remove after fade
+    }
+  }, 5000); 
+    const toggleBtn = document.getElementById('menu-toggle');
+    const sidebar = document.getElementById('mobile-sidebar');
+    const closeBtn = document.getElementById('close-sidebar');
+
+    toggleBtn.addEventListener('click', () => sidebar.classList.remove('hidden'));
+    closeBtn.addEventListener('click', () => sidebar.classList.add('hidden'));
+
+    const input = document.getElementById('image-input');
+  const preview = document.getElementById('image-preview');
+  const placeholder = document.getElementById('placeholder');
+
+  input.addEventListener('change', (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        if (preview) {
+          preview.src = e.target.result;
+        } else {
+          const img = document.createElement('img');
+          img.id = "image-preview";
+          img.src = e.target.result;
+          img.className = "object-cover w-full h-full";
+          placeholder?.remove();
+          input.closest("div").querySelector("div").appendChild(img);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+  </script>
+
+</body>
+</html>

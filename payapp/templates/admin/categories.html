@@ -1,0 +1,44 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Categories{% endblock %}
+{% block header %}Categories{% endblock %}
+
+{% block content %}
+{% if messages %}
+    <div id="success-message" class="fixed top-20 left-1/2 transform -translate-x-1/2 
+            bg-green-600 text-white px-5 py-3 rounded-xl shadow-lg 
+            flex items-center gap-3 animate-slide-down 
+            z-[9999] max-w-xs w-auto">
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+    </div>
+    {% endif %}
+<h2 class="text-lg font-semibold mb-4">Manage Categories</h2>
+
+<form action="" method="POST" class="flex space-x-2 mb-6">
+  {% csrf_token %}
+  <input type="text" name="category" placeholder="New Category" class="border p-2 rounded flex-1">
+  <button class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Add</button>
+</form>
+
+<div class="bg-white shadow rounded">
+  <table class="w-full">
+    <thead>
+      <tr class="bg-gray-200">
+        <th class="py-2 px-4 text-left">Category Name</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for cat in categories %}
+      <tr class="border-b">
+        <td class="py-2 px-4">{{ cat.category }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td class="py-2 px-4">No categories found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

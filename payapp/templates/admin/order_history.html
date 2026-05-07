@@ -1,0 +1,40 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Order History{% endblock %}
+{% block header %}Order History{% endblock %}
+
+{% block content %}
+{% if messages %}
+    <div id="success-message" class="fixed top-20 left-1/2 transform -translate-x-1/2 
+            bg-green-600 text-white px-5 py-3 rounded-xl shadow-lg 
+            flex items-center gap-3 animate-slide-down 
+            z-[9999] max-w-xs w-auto">
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+    </div>
+    {% endif %}
+<h2 class="text-lg font-semibold mb-4">Order History</h2>
+
+<div class="overflow-x-auto">
+  <table class="min-w-full bg-white shadow rounded-lg">
+    <thead>
+      <tr class="bg-gray-200 text-left">
+        <th class="py-2 px-4">Order ID</th>
+        <th class="py-2 px-4">Customer</th>
+        <th class="py-2 px-4">Payment</th>
+        <th class="py-2 px-4">Date</th>
+        <th class="py-2 px-4">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-b">
+        <td class="py-2 px-4">#0999</td>
+        <td class="py-2 px-4">Ayesha</td>
+        <td class="py-2 px-4">TID: 778899</td>
+        <td class="py-2 px-4">2025-08-01</td>
+        <td class="py-2 px-4 text-green-600">Delivered</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

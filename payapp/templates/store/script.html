@@ -1,0 +1,22 @@
+<script>
+ const menuBtn = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    menuBtn?.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.addEventListener("DOMContentLoaded", () => {
+    const cardFields = document.getElementById("card-fields");
+    document.querySelectorAll("input[name='payment_method']").forEach(radio => {
+      radio.addEventListener("change", () => {
+        cardFields.classList.toggle("hidden", radio.value !== "card" || !radio.checked);
+      });
+    });
+  });
+    setTimeout(() => {
+    const msg = document.getElementById("success-message");
+    if (msg) {
+      msg.style.opacity = "0";   // fade out
+      setTimeout(() => msg.remove(), 500); // remove after fade
+    }
+  }, 5000); 
+</script>

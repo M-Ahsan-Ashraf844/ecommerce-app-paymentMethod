@@ -1,0 +1,197 @@
+{% extends "store/store_base.html" %}
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+{% if cart_items %}
+
+<!-- Cart + Checkout Layout -->
+<div class="container mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+  <!-- Cart Items -->
+  <div class="lg:col-span-2 bg-white rounded-2xl shadow-xl overflow-hidden border">
+    <div class="p-6 border-b flex items-center justify-between">
+      <h2 class="text-2xl font-bold text-gray-800">🛒 Your Order</h2>
+      <span class="text-gray-500 text-sm">{{ cart_count }} items</span>
+    </div>
+    <div class="overflow-x-auto max-h-[70vh]">
+      <table class="min-w-[500px] w-full text-sm text-gray-700">
+        <thead class="bg-gray-100 text-gray-800 uppercase text-xs">
+          <tr>
+            <th class="px-4 py-3 text-left">#</th>
+            <th class="px-4 py-3 text-left">Product</th>
+            <th class="px-4 py-3 text-center">Price</th>
+            <th class="px-4 py-3 text-center">Qty</th>
+            <th class="px-4 py-3 text-center">Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y">
+          {% for item in cart_items %}
+          <tr class="hover:bg-gray-50 transition">
+            <td class="px-4 py-3">{{ forloop.counter }}</td>
+            <td class="px-4 py-3 flex items-center gap-3">
+              <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}"
+                   class="w-14 h-14 object-cover rounded-lg shadow">
+              <span class="font-medium">{{ item.product.name }}</span>
+            </td>
+            <td class="px-4 py-3 text-center">${{ item.product.price }}</td>
+            <td class="px-4 py-3 text-center">{{ item.quantity }}</td>
+            <td class="px-4 py-3 text-center font-semibold">${{ item.totalprice }}</td>
+            <td class="px-4 py-3 text-center">
+              <a href="{% url 'remove_from_cart' item.product.id %}"
+                 class="text-red-600 hover:text-red-800 text-sm font-medium">Remove</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot class="bg-gray-50 font-semibold text-gray-900">
+          <tr>
+            <td colspan="4" class="px-4 py-3 text-right">Grand Total:</td>
+            <td class="px-4 py-3 text-center text-lg font-bold">${{ cart_total }}</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- Checkout Form -->
+  <div class="bg-white rounded-2xl shadow-xl p-6 border">
+    <h2 class="text-xl font-bold text-gray-800 mb-6 border-b pb-3">💳 Checkout</h2>
+    <form action="{% url 'checkout' %}" method="post" class="space-y-5" id="checkout-form">
+      {% csrf_token %}
+
+      <!-- Email -->
+      <div>
+        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+        <input type="email" id="email" name="email" required
+               class="w-full rounded-lg border-gray-300 px-3 py-2 shadow-sm focus:ring-2 focus:ring-green-500 focus:border-green-500">
+      </div>
+
+      <!-- Contact -->
+      <div>
+        <label for="contact" class="block text-sm font-medium text-gray-700 mb-1">Contact No</label>
+        <input type="number" id="contact" name="contact" required
+               class="w-full rounded-lg border-gray-300 px-3 py-2 shadow-sm focus:ring-2 focus:ring-green-500 focus:border-green-500">
+      </div>
+
+      <!-- Address -->
+      <div>
+        <label for="address" class="block text-sm font-medium text-gray-700 mb-1">Shipping Address</label>
+        <textarea id="address" name="address" rows="3" required
+                  class="w-full rounded-lg border-gray-300 px-3 py-2 shadow-sm focus:ring-2 focus:ring-green-500 focus:border-green-500"></textarea>
+      </div>
+
+      <!-- Payment Method -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">Payment Method</label>
+        <div class="space-y-2">
+          <label class="flex items-center gap-2 p-3 border rounded-lg cursor-pointer hover:bg-gray-50">
+            <input type="radio" name="payment_method" value="cod" checked class="payment-radio text-green-600 focus:ring-green-500">
+            <span class="text-gray-800 font-medium">Cash on Delivery (COD)</span>
+          </label>
+          <label class="flex items-center gap-2 p-3 border rounded-lg cursor-pointer hover:bg-gray-50">
+            <input type="radio" name="payment_method" value="card" class="payment-radio text-green-600 focus:ring-green-500">
+            <span class="text-gray-800 font-medium">Credit / Debit Card</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Card Fields -->
+      <div id="card-fields" class="hidden mt-4">
+        <label for="card-element" class="block text-sm font-medium text-gray-700 mb-2">Card Details</label>
+        <div id="card-element" class="p-3 border rounded-lg shadow-sm"></div>
+        <div id="card-errors" class="text-red-500 text-sm mt-2"></div>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit"
+              class="w-full bg-green-600 text-white px-6 py-3 rounded-lg font-semibold shadow hover:bg-green-700 transition">
+        Place Order
+      </button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<!-- Stripe + SweetAlert -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://js.stripe.com/v3/"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const radios = document.querySelectorAll(".payment-radio");
+  const cardFields = document.getElementById("card-fields");
+
+  radios.forEach(radio => {
+    radio.addEventListener("change", () => {
+      cardFields.classList.toggle("hidden", radio.value !== "card");
+    });
+  });
+
+  // Initialize Stripe
+  const stripe = Stripe("{{ STRIPE_PUBLISHABLE_KEY }}");
+  const elements = stripe.elements();
+  const card = elements.create("card");
+  card.mount("#card-element");
+
+  const form = document.querySelector("#checkout-form");
+  form.addEventListener("submit", async (e) => {
+    const paymentMethod = document.querySelector("input[name=payment_method]:checked").value;
+    if (paymentMethod === "card") {
+      e.preventDefault();
+
+      const response = await fetch("{% url 'checkout' %}", {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": "{{ csrf_token }}",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          payment_method: "card",
+          amount: "{{ cart_total }}"
+        })
+      });
+
+      const data = await response.json();
+      if (data.error) {
+        document.getElementById("card-errors").textContent = data.error;
+        return;
+      }
+
+      const result = await stripe.confirmCardPayment(data.clientSecret, {
+        payment_method: { card: card }
+      });
+
+      if (result.error) {
+        Swal.fire("❌ Payment Failed", result.error.message, "error");
+      } else {
+        if (result.paymentIntent.status === "succeeded") {
+          Swal.fire({
+            icon: "success",
+            title: "✅ Payment Successful!",
+            text: "Your order has been placed.",
+            timer: 3000,
+            showConfirmButton: false
+          }).then(() => {
+            form.submit();
+          });
+        }
+      }
+    }
+  });
+
+  // Show Django messages with SweetAlert
+  {% if messages %}
+    {% for message in messages %}
+      Swal.fire({
+        icon: "{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% else %}info{% endif %}",
+        title: "{{ message|escapejs }}",
+        timer: 3000,
+        showConfirmButton: false
+      });
+    {% endfor %}
+  {% endif %}
+});
+</script>
+{% endblock %}

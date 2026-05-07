@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}My Website{% endblock %}</title>
+    <link href="{% static 'src/output.css' %}" rel="stylesheet">
+
+</head>
+<body>
+
+    <!-- Topbar -->
+    {% include "store/topbar.html" %}
+
+    <!-- Page Content -->
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Scripts -->
+    {% include "store/script.html" %}
+
+</body>
+</html>
