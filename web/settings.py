@@ -121,7 +121,7 @@ MEDIA_URL= '/media/'
 import os
 MEDIA_ROOT = os.path.join(BASE_DIR / 'media')
 STRIPE_PUBLISHABLE_KEY = os.getenv("STRIPE_PUBLISHABLE_KEY", "pk_test_51S8EMkJXOoaZIVfEp5OTr0SU5RbJ3lUYEe2g1tarUAUaS1zdVu1LqZ5PJoTpmKYWpUAWfZ8qUi47PpL5S1xo1VdX00fvbIyGLq")
-STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "sk_test_51S8EMkJXOoaZIVfENoa3ktLUXKG0h7L5wnKxOA1lYM26KOJ31r6wF0v5wrAX1xcRz4pz236WE47lLYNnf2dEL4Yq00jg9Pfu03")
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
 # settings.py
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
